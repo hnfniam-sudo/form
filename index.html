@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scentia Ultimate</title>
+<!-- Load Supabase JS -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --bg:#ffffff;
+    --text:#111111;
+    --border:#111111;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    background:var(--bg);color:var(--text);
+    display:flex;justify-content:center;
+    padding:40px 20px 60px;
+    min-height:100dvh;
+    transition:background .3s,color .3s;
+  }
+  .wrap{width:100%;max-width:400px;display:flex;flex-direction:column}
+  
+  header{text-align:center;margin-bottom:32px}
+  .avatar{
+    width:100px;height:100px;border-radius:50%;object-fit:cover;
+    border:2px solid var(--border);background:#eee;
+    margin:0 auto 16px;display:block;
+    transition:border-color .3s;
+  }
+  h1{font-size:18px;font-weight:700;letter-spacing:-.2px;margin-bottom:4px;transition:color .3s}
+  .bio{font-size:13px;opacity:.7;line-height:1.5}
+  
+  .links{display:flex;flex-direction:column;gap:14px;margin-top:10px;flex:1}
+  .link{
+    display:flex;align-items:center;justify-content:center;
+    padding:16px;border-radius:6px;
+    background:transparent;border:1.5px solid var(--border);
+    color:var(--text);text-decoration:none;
+    font-size:15px;font-weight:600;
+    transition:all .15s ease;
+    position:relative;
+  }
+  .link:hover{ filter:brightness(0.9); }
+  .link:active{transform:scale(.98)}
+  .link .ico{margin-right:10px;font-size:18px}
+  
+  footer{text-align:center;margin-top:40px;font-size:13px;opacity:.5;font-weight:600}
+  footer a{color:inherit;text-decoration:none}
+  footer a:hover{opacity:1}
+  
+  .link{opacity:0;transform:translateY(10px);animation:fadeUp .4s ease forwards}
+  @keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <img class="avatar" id="avatar" alt="avatar" src="">
+      <h1 id="name">Memuat…</h1>
+      <p class="bio" id="bio"></p>
+    </header>
+    
+    <nav class="links" id="links">
+      <!-- Loading state / Fallback -->
+      <div style="text-align:center;opacity:0.5;font-size:13px;margin-top:20px">Memuat data...</div>
+    </nav>
+    
+    <footer><a href="/admin.html">Admin</a></footer>
+  </main>
+
+<script>
+// ==========================================
+// KONFIGURASI SUPABASE KAMU
+// ==========================================
+const SUPABASE_URL = "https://mkpaysfuuwgrtklshafk.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1rcGF5c2Z1dXdncnRrbHNoYWZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzOTkyODgsImV4cCI6MjExMDk3NTI4OH0.GFy5FzJ5sTaZQ8C3g4U9XItYt-d975zdxPAXU55bw_4";
+const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+(async function () {
+  try {
+    const { data, error } = await supabase
+      .from('linktree')
+      .select('data')
+      .eq('id', 1)
+      .single();
+
+    if (error) throw error;
+
+    if (data && data.data) {
+      const state = data.data;
+      
+      // 1. Terapkan Tema
+      if (state.profile.bgColor) document.documentElement.style.setProperty("--bg", state.profile.bgColor);
+      if (state.profile.textColor) document.documentElement.style.setProperty("--text", state.profile.textColor);
+      if (state.profile.borderColor) document.documentElement.style.setProperty("--border", state.profile.borderColor);
+      
+      // 2. Terapkan Profil
+      document.title = state.profile.name || "Link Tree";
+      document.getElementById("name").textContent = state.profile.name || "";
+      document.getElementById("bio").textContent = state.profile.bio || "";
+      
+      const av = document.getElementById("avatar");
+      if (state.profile.avatar) {
+        av.src = state.profile.avatar;
+        av.style.display = "block";
+      } else {
+        av.style.display = "none";
+      }
+
+      // 3. Terapkan Links
+      const box = document.getElementById("links");
+      box.innerHTML = "";
+      const items = (state.links || []).filter(l => l.active !== false);
+      
+      if (!items.length) {
+        box.innerHTML = '<p style="text-align:center;opacity:0.5;font-size:13px">Belum ada link.</p>';
+        return;
+      }
+
+      items.forEach((l, i) => {
+        const a = document.createElement("a");
+        a.className = "link";
+        a.href = l.url || "#";
+        a.target = "_blank";
+        a.style.animationDelay = (i * 40) + "ms";
+        
+        if (l.icon) {
+          const ico = document.createElement("span");
+          ico.className = "ico";
+          ico.textContent = l.icon;
+          a.appendChild(ico);
+        }
+        const label = document.createElement("span");
+        label.textContent = l.title || "Link";
+        a.appendChild(label);
+        box.appendChild(a);
+      });
+    }
+  } catch (e) {
+    console.error(e);
+    document.getElementById("links").innerHTML = '<p style="text-align:center;opacity:0.5;font-size:13px">Gagal memuat data.</p>';
+  }
+})();
+</script>
+</body>
+</html>
