@@ -172,17 +172,17 @@
 
 <script>
 // ==========================================
-// KONFIGURASI SUPABASE
+// KONFIGURASI SUPABASE (Diperbaiki)
 // ==========================================
 const SUPABASE_URL = "https://mkpaysfuuwgrtklshafk.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1rcGF5c2Z1dXdncnRrbHNoYWZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzOTkyODgsImV4cCI6MjExMDk3NTI4OH0.GFy5FzJ5sTaZQ8C3g4U9XItYt-d975zdxPAXU55bw_4";
+// Ganti nama variabel jadi supabaseClient agar tidak bentrok
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const ADMIN_USER = "admin";
 const ADMIN_PASS = "admin123";
 const AUTH_KEY = "lt_auth";
 
-// DATA BAWAAN
 const DEFAULT_STATE = {
   profile: { 
     name: "Scentia Ultimate", 
@@ -200,7 +200,6 @@ const DEFAULT_STATE = {
 
 let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
 
-// --- LOGIN LOGIC ---
 const loginScreen = document.getElementById("loginScreen");
 const app = document.getElementById("app");
 const loginForm = document.getElementById("loginForm");
@@ -230,7 +229,6 @@ document.getElementById("logoutBtn").addEventListener("click", () => {
 function showApp(){ loginScreen.style.display = "none"; app.classList.add("show"); loadFromDB(); }
 function showLogin(){ loginScreen.style.display = "grid"; app.classList.remove("show"); }
 
-// --- SUPABASE: LOAD DATA ---
 async function loadFromDB() {
   setStatus("Memuat data...", "saving");
   try {
@@ -238,14 +236,13 @@ async function loadFromDB() {
       .from('linktree')
       .select('data')
       .eq('id', 1)
-      .maybeSingle(); // maybeSingle agar tidak error jika database masih kosong
+      .maybeSingle();
 
     if (error) throw error;
     
     if (data && data.data) {
       state = data.data;
     } else {
-      // Jika database kosong, simpan data default
       state = JSON.parse(JSON.stringify(DEFAULT_STATE));
       await saveToDB(true); 
     }
@@ -259,7 +256,6 @@ async function loadFromDB() {
   }
 }
 
-// --- SUPABASE: SAVE DATA ---
 async function saveToDB(isSilent = false) {
   if (!isSilent) setStatus("Menyimpan...", "saving");
   try {
@@ -293,7 +289,6 @@ function setStatus(text, type) {
   el.className = "status " + type;
 }
 
-// --- FORM PROFILE ---
 const pName = document.getElementById("pName");
 const pBio = document.getElementById("pBio");
 const pAvatar = document.getElementById("pAvatar");
@@ -322,7 +317,6 @@ function renderProfileForm() {
   });
 });
 
-// --- FORM LINKS ---
 const linkList = document.getElementById("linkList");
 
 function renderLinks() {
@@ -410,7 +404,6 @@ document.getElementById("addBtn").addEventListener("click", () => {
   if (inputs.length) inputs[inputs.length - 1].focus();
 });
 
-// --- PREVIEW ---
 function renderPreview() {
   const phone = document.querySelector('.phone');
   phone.style.setProperty('--pv-bg', state.profile.bgColor || '#ffffff');
