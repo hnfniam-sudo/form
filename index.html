@@ -65,7 +65,6 @@
     </header>
     
     <nav class="links" id="links">
-      <!-- Loading state / Fallback -->
       <div style="text-align:center;opacity:0.5;font-size:13px;margin-top:20px">Memuat data...</div>
     </nav>
     
@@ -74,19 +73,20 @@
 
 <script>
 // ==========================================
-// KONFIGURASI SUPABASE KAMU
+// KONFIGURASI SUPABASE (Diperbaiki)
 // ==========================================
 const SUPABASE_URL = "https://mkpaysfuuwgrtklshafk.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1rcGF5c2Z1dXdncnRrbHNoYWZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzOTkyODgsImV4cCI6MjExMDk3NTI4OH0.GFy5FzJ5sTaZQ8C3g4U9XItYt-d975zdxPAXU55bw_4";
-const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// Ganti nama variabel jadi supabaseClient agar tidak bentrok
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 (async function () {
   try {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseClient
       .from('linktree')
       .select('data')
       .eq('id', 1)
-      .single();
+      .maybeSingle();
 
     if (error) throw error;
 
