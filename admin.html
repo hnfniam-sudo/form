@@ -231,7 +231,7 @@ async function loadFromDB() {
 
     if (error) throw error;
     
-    if (data && data.data) {
+    if (data && data.data && Object.keys(data.data).length > 0) {
       state = data.data;
     } else {
       state = JSON.parse(JSON.stringify(DEFAULT_STATE));
