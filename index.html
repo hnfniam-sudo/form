@@ -2,226 +2,80 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin · Otak Link Tree</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scentia Ultimate</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
-    --bg:#0f0f14; --panel:#17171f; --panel2:#1e1e28;
-    --border:rgba(255,255,255,.1); --text:#f2f2f7; --muted:#8f8f9e;
-    --accent:#7c5cff; --danger:#ff5c72; --ok:#3ddc84;
+    --bg:#ffffff;
+    --text:#111111;
+    --border:#111111;
   }
-  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
-  body{background:var(--bg);color:var(--text);min-height:100dvh}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    background:var(--bg);color:var(--text);
+    display:flex;justify-content:center;
+    padding:40px 20px 60px;
+    min-height:100dvh;
+    transition:background .3s,color .3s;
+  }
+  .wrap{width:100%;max-width:400px;display:flex;flex-direction:column}
 
-  .login-screen{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:var(--bg);z-index:50}
-  .login-card{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:32px 28px}
-  .login-card h1{font-size:20px;margin-bottom:6px}
-  .login-card p{font-size:13px;color:var(--muted);margin-bottom:24px}
-  .field{margin-bottom:14px}
-  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600}
-  input,textarea{width:100%;padding:12px 14px;border-radius:11px;background:var(--panel2);border:1px solid var(--border);color:var(--text);font-size:14px;outline:none}
-  input:focus,textarea:focus{border-color:var(--accent)}
-  .btn{width:100%;padding:13px;border-radius:11px;border:none;background:var(--accent);color:#fff;font-weight:700;font-size:14px;cursor:pointer;transition:.2s}
-  .btn:hover{filter:brightness(1.1)}
-  .btn:disabled{opacity:0.5;cursor:not-allowed}
-  .btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
-  .btn.small{width:auto;padding:9px 14px;font-size:13px}
-  .error{color:var(--danger);font-size:12.5px;margin-top:10px;min-height:16px}
+  header{text-align:center;margin-bottom:32px}
+  .avatar{
+    width:100px;height:100px;border-radius:50%;object-fit:cover;
+    border:2px solid var(--border);background:#eee;
+    margin:0 auto 16px;display:block;
+    transition:border-color .3s;
+  }
+  h1{font-size:18px;font-weight:700;letter-spacing:-.2px;margin-bottom:4px;transition:color .3s}
+  .bio{font-size:13px;opacity:.7;line-height:1.5}
 
-  .app{display:none;max-width:1200px;margin:0 auto;padding:24px;gap:32px}
-  .app.show{display:grid;grid-template-columns:1fr 400px}
-  @media (max-width:1000px){.app.show{grid-template-columns:1fr}}
-
-  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap}
-  .topbar h2{font-size:18px}
-  .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-
-  .section{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px}
-  .section h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:16px}
-  .row{display:flex;gap:10px}
-  .row > *{flex:1}
-
-  .link-item{display:grid;grid-template-columns:50px 1fr auto;gap:10px;background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px}
-  .link-item input{font-size:13px}
-  .link-item .ico-input{text-align:center;font-size:18px}
-  .meta{display:flex;flex-direction:column;gap:8px}
-  .controls{display:flex;flex-direction:column;gap:6px}
-  .mini{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--muted);cursor:pointer;display:grid;place-items:center;font-size:14px}
-  .mini:hover{color:var(--text);border-color:var(--accent)}
-  .mini.del:hover{color:var(--danger);border-color:var(--danger)}
-  .toggle{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);cursor:pointer}
-  .toggle input{width:auto;accent-color:var(--accent)}
-
-  .preview-col{position:sticky;top:24px;align-self:start}
-  .phone{width:100%;max-width:360px;margin:0 auto;border-radius:36px;border:10px solid #22222c;background:var(--pv-bg);overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.5);transition:background .3s}
-  .phone-inner{height:650px;overflow-y:auto;padding:40px 24px;background:var(--pv-bg);color:var(--pv-text);transition:color .3s}
-  .phone-inner::-webkit-scrollbar{width:0}
-  
-  .pv-head{text-align:center;margin-bottom:28px}
-  .pv-avatar{width:80px;height:80px;border-radius:50%;object-fit:cover;margin-bottom:16px;border:2px solid var(--pv-border);display:none}
-  .pv-name{font-size:17px;font-weight:700;margin-bottom:6px;transition:color .3s}
-  .pv-bio{font-size:13px;opacity:0.7;line-height:1.5}
-  
-  .pv-links{display:flex;flex-direction:column;gap:14px;margin-top:20px}
-  .pv-link{
+  .links{display:flex;flex-direction:column;gap:14px;margin-top:10px;flex:1}
+  .link{
     display:flex;align-items:center;justify-content:center;
-    padding:16px;border-radius:6px;background:transparent;
-    border:1.5px solid var(--pv-border);
-    color:var(--pv-text);font-size:14px;font-weight:600;text-decoration:none;
-    transition:all .3s;
+    padding:16px;border-radius:6px;
+    background:transparent;border:1.5px solid var(--border);
+    color:var(--text);text-decoration:none;
+    font-size:15px;font-weight:600;
+    transition:all .15s ease;
+    position:relative;
   }
-  .pv-link .pv-ico{margin-right:8px}
+  .link:hover{ filter:brightness(0.9); }
+  .link:active{transform:scale(.98)}
+  .link .ico{margin-right:10px;font-size:18px}
 
-  .status{font-size:12px;font-weight:600;margin-right:10px}
-  .status.saved{color:var(--ok)}
-  .status.saving{color:var(--muted)}
-  .status.error{color:var(--danger)}
-  
-  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ok);color:#06210f;padding:11px 20px;border-radius:11px;font-size:13px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:99}
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{text-align:center;margin-top:40px;font-size:13px;opacity:.5;font-weight:600}
+  footer a{color:inherit;text-decoration:none}
+  footer a:hover{opacity:1}
+
+  .link{opacity:0;transform:translateY(10px);animation:fadeUp .4s ease forwards}
+  @keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
 </style>
 </head>
 <body>
+  <main class="wrap">
+    <header>
+      <img class="avatar" id="avatar" alt="avatar" src="">
+      <h1 id="name">Memuat…</h1>
+      <p class="bio" id="bio"></p>
+    </header>
 
-<div class="login-screen" id="loginScreen">
-  <form class="login-card" id="loginForm">
-    <h1>Admin Panel</h1>
-    <p>Masuk untuk mengelola link tree.</p>
-    <div class="field">
-      <label for="u">Username</label>
-      <input id="u" type="text" autocomplete="username" required>
-    </div>
-    <div class="field">
-      <label for="p">Password</label>
-      <input id="p" type="password" autocomplete="current-password" required>
-    </div>
-    <button class="btn" type="submit">Masuk</button>
-    <div class="error" id="loginError"></div>
-  </form>
-</div>
+    <nav class="links" id="links">
+      <div style="text-align:center;opacity:0.5;font-size:13px;margin-top:20px">Memuat data...</div>
+    </nav>
 
-<div class="app" id="app">
-  <div>
-    <div class="topbar">
-      <h2>🧠 Otak Link Tree</h2>
-      <div class="actions">
-        <span id="saveStatus" class="status"></span>
-        <button class="btn small ghost" id="logoutBtn">Logout</button>
-        <button class="btn small" id="saveBtn" style="background:var(--accent)">💾 Simpan Perubahan</button>
-      </div>
-    </div>
-
-    <div class="section">
-      <h3>1. Profil & Tema Warna</h3>
-      <div class="field">
-        <label>Nama</label>
-        <input id="pName" type="text" placeholder="Nama">
-      </div>
-      <div class="field">
-        <label>Bio</label>
-        <input id="pBio" type="text" placeholder="Bio">
-      </div>
-      <div class="field">
-        <label>Avatar URL (Kosongkan jika tak pakai foto)</label>
-        <input id="pAvatar" type="url" placeholder="https://...">
-      </div>
-      <div class="row">
-        <div class="field">
-          <label>Background</label>
-          <input id="pBg" type="color" style="padding:6px;height:44px;cursor:pointer">
-        </div>
-        <div class="field">
-          <label>Teks</label>
-          <input id="pText" type="color" style="padding:6px;height:44px;cursor:pointer">
-        </div>
-        <div class="field">
-          <label>Garis (Border)</label>
-          <input id="pBorder" type="color" style="padding:6px;height:44px;cursor:pointer">
-        </div>
-      </div>
-    </div>
-
-    <div class="section">
-      <h3>2. Daftar Link</h3>
-      <div id="linkList"></div>
-      <button class="btn ghost" id="addBtn" style="margin-top:6px">+ Tambah Link</button>
-    </div>
-  </div>
-
-  <div class="preview-col">
-    <div class="phone">
-      <div class="phone-inner">
-        <div class="pv-head">
-          <img class="pv-avatar" id="pvAvatar" alt="">
-          <div class="pv-name" id="pvName">Nama</div>
-          <div class="pv-bio" id="pvBio">Bio</div>
-        </div>
-        <div class="pv-links" id="pvLinks"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast">Tersimpan ke Database!</div>
+    <footer><a href="./admin.html">Admin</a></footer>
+  </main>
 
 <script>
 const SUPABASE_URL = "https://mkpaysfuuwgrtklshafk.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1rcGF5c2Z1dXdncnRrbHNoYWZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzOTkyODgsImV4cCI6MjExMDk3NTI4OH0.GFy5FzJ5sTaZQ8C3g4U9XItYt-d975zdxPAXU55bw_4";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const ADMIN_USER = "admin";
-const ADMIN_PASS = "admin123";
-const AUTH_KEY = "lt_auth";
-
-const DEFAULT_STATE = {
-  profile: { 
-    name: "Scentia Ultimate", 
-    bio: "Silakan pilih layanan di bawah ini", 
-    avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Scentia",
-    bgColor: "#ffffff",
-    textColor: "#111111",
-    borderColor: "#111111"
-  },
-  links: [
-    { icon: "📋", title: "FORM BPOM AROMA", url: "https://hnfniam-sudo.github.io/form-sample-bpom/", active: true },
-    { icon: "🧾", title: "FORM SPK", url: "https://scentiaultimacos-hash.github.io/SYSTEM-SCENTIA-V1/", active: true }
-  ]
-};
-
-let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-
-const loginScreen = document.getElementById("loginScreen");
-const app = document.getElementById("app");
-const loginForm = document.getElementById("loginForm");
-const loginError = document.getElementById("loginError");
-
-if (sessionStorage.getItem(AUTH_KEY) === "1") showApp(); else showLogin();
-
-loginForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const u = document.getElementById("u").value.trim();
-  const p = document.getElementById("p").value;
-  if (u === ADMIN_USER && p === ADMIN_PASS) {
-    sessionStorage.setItem(AUTH_KEY, "1");
-    loginError.textContent = "";
-    loginForm.reset();
-    showApp();
-  } else {
-    loginError.textContent = "Username atau password salah.";
-  }
-});
-
-document.getElementById("logoutBtn").addEventListener("click", () => {
-  sessionStorage.removeItem(AUTH_KEY);
-  showLogin();
-});
-
-function showApp(){ loginScreen.style.display = "none"; app.classList.add("show"); loadFromDB(); }
-function showLogin(){ loginScreen.style.display = "grid"; app.classList.remove("show"); }
-
-async function loadFromDB() {
-  setStatus("Memuat data...", "saving");
+(async function () {
   try {
     const { data, error } = await supabaseClient
       .from('linktree')
@@ -230,229 +84,59 @@ async function loadFromDB() {
       .maybeSingle();
 
     if (error) throw error;
-    
-    if (data && data.data && Object.keys(data.data).length > 0) {
-      state = data.data;
-    } else {
-      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      await saveToDB(true); 
-    }
-    renderAll();
-    setStatus("Data dimuat", "saved");
-    setTimeout(() => setStatus("", ""), 2000);
-  } catch (err) {
-    console.error(err);
-    setStatus("Gagal memuat", "error");
-    renderAll();
-  }
-}
 
-async function saveToDB(isSilent = false) {
-  if (!isSilent) setStatus("Menyimpan...", "saving");
-  try {
-    const { error } = await supabaseClient
-      .from('linktree')
-      .upsert({ 
-        id: 1, 
-        data: state,
-        updated_at: new Date().toISOString()
+    if (data && data.data) {
+      const state = data.data;
+
+      if (state.profile.bgColor) document.documentElement.style.setProperty("--bg", state.profile.bgColor);
+      if (state.profile.textColor) document.documentElement.style.setProperty("--text", state.profile.textColor);
+      if (state.profile.borderColor) document.documentElement.style.setProperty("--border", state.profile.borderColor);
+
+      document.title = state.profile.name || "Link Tree";
+      document.getElementById("name").textContent = state.profile.name || "";
+      document.getElementById("bio").textContent = state.profile.bio || "";
+
+      const av = document.getElementById("avatar");
+      if (state.profile.avatar) {
+        av.src = state.profile.avatar;
+        av.style.display = "block";
+      } else {
+        av.style.display = "none";
+      }
+
+      const box = document.getElementById("links");
+      box.innerHTML = "";
+      const items = (state.links || []).filter(l => l.active !== false);
+
+      if (!items.length) {
+        box.innerHTML = '<p style="text-align:center;opacity:0.5;font-size:13px">Belum ada link.</p>';
+        return;
+      }
+
+      items.forEach((l, i) => {
+        const a = document.createElement("a");
+        a.className = "link";
+        a.href = l.url || "#";
+        a.target = "_blank";
+        a.style.animationDelay = (i * 40) + "ms";
+
+        if (l.icon) {
+          const ico = document.createElement("span");
+          ico.className = "ico";
+          ico.textContent = l.icon;
+          a.appendChild(ico);
+        }
+        const label = document.createElement("span");
+        label.textContent = l.title || "Link";
+        a.appendChild(label);
+        box.appendChild(a);
       });
-
-    if (error) throw error;
-    
-    if (!isSilent) {
-      setStatus("Tersimpan!", "saved");
-      toast("Berhasil disimpan ke database!");
-      setTimeout(() => setStatus("", ""), 3000);
     }
-  } catch (err) {
-    console.error(err);
-    setStatus("Gagal menyimpan", "error");
-    if (!isSilent) alert("Gagal menyimpan ke database: " + err.message);
+  } catch (e) {
+    console.error(e);
+    document.getElementById("links").innerHTML = '<p style="text-align:center;opacity:0.5;font-size:13px">Gagal memuat data.</p>';
   }
-}
-
-document.getElementById("saveBtn").addEventListener("click", () => saveToDB());
-
-function setStatus(text, type) {
-  const el = document.getElementById("saveStatus");
-  el.textContent = text;
-  el.className = "status " + type;
-}
-
-const pName = document.getElementById("pName");
-const pBio = document.getElementById("pBio");
-const pAvatar = document.getElementById("pAvatar");
-const pBg = document.getElementById("pBg");
-const pText = document.getElementById("pText");
-const pBorder = document.getElementById("pBorder");
-
-function renderProfileForm() {
-  pName.value = state.profile.name || "";
-  pBio.value = state.profile.bio || "";
-  pAvatar.value = state.profile.avatar || "";
-  pBg.value = state.profile.bgColor || "#ffffff";
-  pText.value = state.profile.textColor || "#111111";
-  pBorder.value = state.profile.borderColor || "#111111";
-}
-
-[pName, pBio, pAvatar, pBg, pText, pBorder].forEach(el => {
-  el.addEventListener("input", () => {
-    state.profile.name = pName.value;
-    state.profile.bio = pBio.value;
-    state.profile.avatar = pAvatar.value;
-    state.profile.bgColor = pBg.value;
-    state.profile.textColor = pText.value;
-    state.profile.borderColor = pBorder.value;
-    renderPreview();
-  });
-});
-
-const linkList = document.getElementById("linkList");
-
-function renderLinks() {
-  linkList.innerHTML = "";
-  if (!state.links.length) {
-    linkList.innerHTML = '<p style="color:var(--muted);font-size:13px;padding:8px 0 12px">Belum ada link.</p>';
-    return;
-  }
-
-  state.links.forEach((link, i) => {
-    const item = document.createElement("div");
-    item.className = "link-item";
-
-    const icoWrap = document.createElement("div");
-    const icoInput = document.createElement("input");
-    icoInput.className = "ico-input";
-    icoInput.value = link.icon || "";
-    icoInput.placeholder = "🔗";
-    icoInput.maxLength = 2;
-    icoInput.addEventListener("input", () => { link.icon = icoInput.value; renderPreview(); });
-    icoWrap.appendChild(icoInput);
-
-    const meta = document.createElement("div");
-    meta.className = "meta";
-
-    const titleInput = document.createElement("input");
-    titleInput.type = "text";
-    titleInput.placeholder = "Judul Link";
-    titleInput.value = link.title || "";
-    titleInput.addEventListener("input", () => { link.title = titleInput.value; renderPreview(); });
-
-    const urlInput = document.createElement("input");
-    urlInput.type = "url";
-    urlInput.placeholder = "https://...";
-    urlInput.value = link.url || "";
-    urlInput.addEventListener("input", () => { link.url = urlInput.value; renderPreview(); });
-
-    const toggle = document.createElement("label");
-    toggle.className = "toggle";
-    const chk = document.createElement("input");
-    chk.type = "checkbox";
-    chk.checked = link.active !== false;
-    chk.addEventListener("change", () => { link.active = chk.checked; renderPreview(); });
-    toggle.append(chk, document.createTextNode("Tampilkan"));
-
-    meta.append(titleInput, urlInput, toggle);
-
-    const ctrl = document.createElement("div");
-    ctrl.className = "controls";
-
-    const up = document.createElement("button");
-    up.className = "mini"; up.textContent = "↑"; up.disabled = i === 0;
-    up.addEventListener("click", () => { 
-      if (i === 0) return; 
-      [state.links[i-1], state.links[i]] = [state.links[i], state.links[i-1]]; 
-      renderLinks(); renderPreview(); 
-    });
-
-    const down = document.createElement("button");
-    down.className = "mini"; down.textContent = "↓"; down.disabled = i === state.links.length - 1;
-    down.addEventListener("click", () => { 
-      if (i === state.links.length - 1) return; 
-      [state.links[i+1], state.links[i]] = [state.links[i], state.links[i+1]]; 
-      renderLinks(); renderPreview(); 
-    });
-
-    const del = document.createElement("button");
-    del.className = "mini del"; del.textContent = "✕";
-    del.addEventListener("click", () => { 
-      if (!confirm(`Hapus link "${link.title || 'ini'}"?`)) return; 
-      state.links.splice(i, 1); 
-      renderLinks(); renderPreview(); 
-    });
-
-    ctrl.append(up, down, del);
-    item.append(icoWrap, meta, ctrl);
-    linkList.appendChild(item);
-  });
-}
-
-document.getElementById("addBtn").addEventListener("click", () => {
-  state.links.push({ icon: "🔗", title: "", url: "", active: true });
-  renderLinks(); renderPreview();
-  const inputs = linkList.querySelectorAll(".link-item input[type=text]");
-  if (inputs.length) inputs[inputs.length - 1].focus();
-});
-
-function renderPreview() {
-  const phone = document.querySelector('.phone');
-  phone.style.setProperty('--pv-bg', state.profile.bgColor || '#ffffff');
-  phone.style.setProperty('--pv-text', state.profile.textColor || '#111111');
-  phone.style.setProperty('--pv-border', state.profile.borderColor || '#111111');
-
-  const pvAvatar = document.getElementById("pvAvatar");
-  if (state.profile.avatar) {
-    pvAvatar.src = state.profile.avatar;
-    pvAvatar.style.display = "inline-block";
-  } else {
-    pvAvatar.style.display = "none";
-  }
-  document.getElementById("pvName").textContent = state.profile.name || "Nama";
-  document.getElementById("pvBio").textContent = state.profile.bio || "Bio";
-
-  const box = document.getElementById("pvLinks");
-  box.innerHTML = "";
-  const items = state.links.filter(l => l.active !== false);
-  
-  if (!items.length) {
-    box.innerHTML = '<p style="color:var(--pv-text);opacity:0.5;font-size:11.5px;text-align:center">Belum ada link aktif.</p>';
-    return;
-  }
-
-  items.forEach(l => {
-    const a = document.createElement("a");
-    a.className = "pv-link";
-    a.href = l.url || "#";
-    a.target = "_blank";
-    
-    if (l.icon) {
-      const ico = document.createElement("span");
-      ico.className = "pv-ico";
-      ico.textContent = l.icon;
-      a.appendChild(ico);
-    }
-    
-    const span = document.createElement("span");
-    span.textContent = l.title || "Link";
-    a.appendChild(span);
-
-    box.appendChild(a);
-  });
-}
-
-function renderAll() {
-  renderProfileForm();
-  renderLinks();
-  renderPreview();
-}
-
-function toast(msg) {
-  const t = document.getElementById("toast");
-  t.textContent = msg; t.classList.add("show");
-  clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.remove("show"), 2000);
-}
+})();
 </script>
 </body>
 </html>
