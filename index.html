@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Scentia Ultimate</title>
-<!-- Load Supabase JS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
@@ -68,16 +67,12 @@
       <div style="text-align:center;opacity:0.5;font-size:13px;margin-top:20px">Memuat data...</div>
     </nav>
     
-    <footer><a href="/admin.html">Admin</a></footer>
+    <footer><a href="admin.html">Admin</a></footer>
   </main>
 
 <script>
-// ==========================================
-// KONFIGURASI SUPABASE (Diperbaiki)
-// ==========================================
 const SUPABASE_URL = "https://mkpaysfuuwgrtklshafk.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1rcGF5c2Z1dXdncnRrbHNoYWZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzOTkyODgsImV4cCI6MjExMDk3NTI4OH0.GFy5FzJ5sTaZQ8C3g4U9XItYt-d975zdxPAXU55bw_4";
-// Ganti nama variabel jadi supabaseClient agar tidak bentrok
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 (async function () {
@@ -93,12 +88,10 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     if (data && data.data) {
       const state = data.data;
       
-      // 1. Terapkan Tema
       if (state.profile.bgColor) document.documentElement.style.setProperty("--bg", state.profile.bgColor);
       if (state.profile.textColor) document.documentElement.style.setProperty("--text", state.profile.textColor);
       if (state.profile.borderColor) document.documentElement.style.setProperty("--border", state.profile.borderColor);
       
-      // 2. Terapkan Profil
       document.title = state.profile.name || "Link Tree";
       document.getElementById("name").textContent = state.profile.name || "";
       document.getElementById("bio").textContent = state.profile.bio || "";
@@ -111,7 +104,6 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         av.style.display = "none";
       }
 
-      // 3. Terapkan Links
       const box = document.getElementById("links");
       box.innerHTML = "";
       const items = (state.links || []).filter(l => l.active !== false);
